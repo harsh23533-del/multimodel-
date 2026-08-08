@@ -3,6 +3,15 @@ from abc import ABC, abstractmethod
 
 CONFIG = json.load(open("models_config.json"))
 
+# Shared guardrails applied to every provider call
+SYSTEM_INSTRUCTION = (
+    "Answer only with information you are confident is accurate. "
+    "If you are not sure or do not know, say so plainly instead of guessing. "
+    "Do not invent facts, sources, numbers, or details. "
+    "Keep your entire response under 150 words."
+)
+MAX_OUTPUT_TOKENS = 220  # ~150 words of headroom
+
 class BaseLLMClient(ABC):
     def __init__(self, provider_key: str):
         self.cfg = CONFIG["providers"][provider_key]
@@ -24,7 +33,15 @@ class OpenAIClient(BaseLLMClient):
         async with httpx.AsyncClient(timeout=60) as c:
             r = await c.post(self.endpoint,
                 headers={"Authorization": f"Bearer {self.api_key}"},
-                json={"model": self.model, "messages": [{"role": "user", "content": prompt}]})
+                json={
+                    "model": self.model,
+                    "max_tokens": MAX_OUTPUT_TOKENS,
+                    "temperature": 0.2,
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_INSTRUCTION},
+                        {"role": "user", "content": prompt},
+                    ],
+                })
             return r.json()
 
 class ClaudeClient(BaseLLMClient):
@@ -33,7 +50,13 @@ class ClaudeClient(BaseLLMClient):
         async with httpx.AsyncClient(timeout=60) as c:
             r = await c.post(self.endpoint,
                 headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01"},
-                json={"model": self.model, "max_tokens": 1024, "messages": [{"role": "user", "content": prompt}]})
+                json={
+                    "model": self.model,
+                    "max_tokens": MAX_OUTPUT_TOKENS,
+                    "temperature": 0.2,
+                    "system": SYSTEM_INSTRUCTION,
+                    "messages": [{"role": "user", "content": prompt}],
+                })
             return r.json()
 
 class GeminiClient(BaseLLMClient):
@@ -41,7 +64,14 @@ class GeminiClient(BaseLLMClient):
         self._check_key()
         async with httpx.AsyncClient(timeout=60) as c:
             r = await c.post(f"{self.endpoint}?key={self.api_key}",
-                json={"contents": [{"parts": [{"text": prompt}]}]})
+                json={
+                    "system_instruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {
+                        "maxOutputTokens": MAX_OUTPUT_TOKENS,
+                        "temperature": 0.2,
+                    },
+                })
             return r.json()
 
 class GenericClient(BaseLLMClient):
@@ -50,7 +80,15 @@ class GenericClient(BaseLLMClient):
         async with httpx.AsyncClient(timeout=60) as c:
             r = await c.post(self.endpoint,
                 headers={"Authorization": f"Bearer {self.api_key}"},
-                json={"model": self.model, "messages": [{"role": "user", "content": prompt}]})
+                json={
+                    "model": self.model,
+                    "max_tokens": MAX_OUTPUT_TOKENS,
+                    "temperature": 0.2,
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_INSTRUCTION},
+                        {"role": "user", "content": prompt},
+                    ],
+                })
             return r.json()
 
 CLIENT_MAP = {
