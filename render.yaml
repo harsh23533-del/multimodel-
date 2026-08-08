@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: multimodel-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: PPLX_API_KEY
+        sync: false
+      - key: STABILITY_API_KEY
+        sync: false
+      - key: RUNWAY_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: SUNO_API_KEY
+        sync: false
