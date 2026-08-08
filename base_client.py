@@ -14,8 +14,13 @@ class BaseLLMClient(ABC):
     async def generate(self, prompt: str) -> dict:
         ...
 
+    def _check_key(self):
+        if not self.api_key:
+            raise ValueError(f"Missing API key: set {self.cfg['api_key_env']} in your .env file")
+
 class OpenAIClient(BaseLLMClient):
     async def generate(self, prompt):
+        self._check_key()
         async with httpx.AsyncClient(timeout=60) as c:
             r = await c.post(self.endpoint,
                 headers={"Authorization": f"Bearer {self.api_key}"},
@@ -24,6 +29,7 @@ class OpenAIClient(BaseLLMClient):
 
 class ClaudeClient(BaseLLMClient):
     async def generate(self, prompt):
+        self._check_key()
         async with httpx.AsyncClient(timeout=60) as c:
             r = await c.post(self.endpoint,
                 headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01"},
@@ -32,6 +38,7 @@ class ClaudeClient(BaseLLMClient):
 
 class GeminiClient(BaseLLMClient):
     async def generate(self, prompt):
+        self._check_key()
         async with httpx.AsyncClient(timeout=60) as c:
             r = await c.post(f"{self.endpoint}?key={self.api_key}",
                 json={"contents": [{"parts": [{"text": prompt}]}]})
@@ -39,6 +46,7 @@ class GeminiClient(BaseLLMClient):
 
 class GenericClient(BaseLLMClient):
     async def generate(self, prompt):
+        self._check_key()
         async with httpx.AsyncClient(timeout=60) as c:
             r = await c.post(self.endpoint,
                 headers={"Authorization": f"Bearer {self.api_key}"},
