@@ -1,0 +1,31 @@
+{
+  "task_types": {
+    "research": ["openai", "perplexity"],
+    "reasoning": ["openai_o3", "deepseek"],
+    "code": ["claude", "openai", "deepseek"],
+    "long_context": ["gemini"],
+    "image_gen": ["gemini_imagen", "stability"],
+    "video_gen": ["gemini_veo", "runway"],
+    "voice": ["elevenlabs"],
+    "music": ["suno"],
+    "general_chat": ["claude", "openai", "gemini"],
+    "agentic_dev": {
+      "note": "Antigravity is an IDE orchestrator, not a direct API - route complex multi-step coding tasks to Claude/GPT/Gemini individually instead",
+      "fallback_provider": "claude"
+    }
+  },
+  "providers": {
+    "openai": { "api_key_env": "OPENAI_API_KEY", "model": "gpt-4o", "endpoint": "https://api.openai.com/v1/chat/completions" },
+    "openai_o3": { "api_key_env": "OPENAI_API_KEY", "model": "o3", "endpoint": "https://api.openai.com/v1/chat/completions" },
+    "claude": { "api_key_env": "ANTHROPIC_API_KEY", "model": "claude-sonnet-4-6", "endpoint": "https://api.anthropic.com/v1/messages" },
+    "gemini": { "api_key_env": "GEMINI_API_KEY", "model": "gemini-2.5-pro", "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent" },
+    "gemini_imagen": { "api_key_env": "GEMINI_API_KEY", "model": "imagen-3.0", "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0:generate" },
+    "gemini_veo": { "api_key_env": "GEMINI_API_KEY", "model": "veo-2.0", "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/veo-2.0:generate" },
+    "deepseek": { "api_key_env": "DEEPSEEK_API_KEY", "model": "deepseek-chat", "endpoint": "https://api.deepseek.com/chat/completions" },
+    "perplexity": { "api_key_env": "PPLX_API_KEY", "model": "sonar-pro", "endpoint": "https://api.perplexity.ai/chat/completions" },
+    "stability": { "api_key_env": "STABILITY_API_KEY", "model": "sd3.5", "endpoint": "https://api.stability.ai/v2beta/stable-image/generate/sd3" },
+    "runway": { "api_key_env": "RUNWAY_API_KEY", "model": "gen4", "endpoint": "https://api.runwayml.com/v1/generate" },
+    "elevenlabs": { "api_key_env": "ELEVENLABS_API_KEY", "model": "eleven_v3", "endpoint": "https://api.elevenlabs.io/v1/text-to-speech" },
+    "suno": { "api_key_env": "SUNO_API_KEY", "model": "suno-v4", "endpoint": "https://api.suno.ai/v1/generate" }
+  }
+}
